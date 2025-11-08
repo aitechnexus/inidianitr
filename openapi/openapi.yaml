@@ -1,0 +1,191 @@
+openapi: 3.1.0
+info:
+  title: Technoflare IndiaIT Filing MVP API
+  version: 0.1.0
+  description: REST API for auth, users, filings, tax calculation, payments and exports.
+servers:
+  - url: https://api.example.com
+paths:
+  /auth/register:
+    post:
+      summary: Register user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+      responses:
+        '201':
+          description: Created
+  /auth/login:
+    post:
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200':
+          description: OK
+  /users/me:
+    get:
+      summary: Get current user
+      responses:
+        '200':
+          description: OK
+    patch:
+      summary: Update current user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+      responses:
+        '200':
+          description: OK
+  /filings:
+    get:
+      summary: List filings for current user
+      responses:
+        '200':
+          description: OK
+    post:
+      summary: Create filing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FilingCreate'
+      responses:
+        '201':
+          description: Created
+  /filings/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      summary: Get filing
+      responses:
+        '200':
+          description: OK
+    patch:
+      summary: Update filing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FilingUpdate'
+      responses:
+        '200':
+          description: OK
+    delete:
+      summary: Delete filing
+      responses:
+        '204':
+          description: No Content
+  /taxcalc/{id}/calculate:
+    post:
+      summary: Calculate tax for filing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+  /payments/checkout:
+    post:
+      summary: Create Stripe Checkout session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [filingId]
+              properties:
+                filingId: { type: string }
+      responses:
+        '200':
+          description: OK
+  /payments/webhook:
+    post:
+      summary: Stripe webhook
+      responses:
+        '200':
+          description: OK
+  /exports/{id}/json:
+    post:
+      summary: Generate ITD JSON for filing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '201':
+          description: Created
+  /exports/artifacts/{artifactId}:
+    get:
+      summary: Download artifact
+      parameters:
+        - name: artifactId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '302':
+          description: Redirect to signed URL
+components:
+  schemas:
+    FilingCreate:
+      type: object
+      required: [ay, form, regime]
+      properties:
+        ay:
+          type: string
+          description: Assessment year, e.g., 2025-26
+        form:
+          type: string
+          enum: [ITR1, ITR2, ITR3, ITR4]
+        regime:
+          type: string
+          enum: [old, new]
+        payload:
+          type: object
+          description: Financial inputs per head of income
+    FilingUpdate:
+      type: object
+      properties:
+        form:
+          type: string
+          enum: [ITR1, ITR2, ITR3, ITR4]
+        regime:
+          type: string
+          enum: [old, new]
+        payload:
+          type: object
+          description: Financial inputs per head of income
+
+
