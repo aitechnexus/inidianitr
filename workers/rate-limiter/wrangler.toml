@@ -1,0 +1,16 @@
+name = "indiaitfiling-rate-limiter"
+main = "index.js"
+compatibility_date = "2024-01-01"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "RATE_LIMIT_KV"
+id = "your-kv-namespace-id"
+
+[vars]
+BACKEND_URL = "http://localhost:8000"
+
+[env.production]
+name = "indiaitfiling-rate-limiter-prod"
+BACKEND_URL = "https://your-backend.railway.app"
+

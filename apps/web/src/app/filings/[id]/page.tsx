@@ -21,6 +21,7 @@ export default function FilingDetail() {
   const [filing, setFiling] = useState<Filing | null>(null);
   const [loading, setLoading] = useState(true);
   const [calculating, setCalculating] = useState(false);
+  const [currentFormData, setCurrentFormData] = useState<any>(null);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -34,6 +35,7 @@ export default function FilingDetail() {
       .then((res) => res.json())
       .then((data) => {
         setFiling(data);
+        setCurrentFormData(data.payload || null);
         setLoading(false);
       })
       .catch(() => setLoading(false));
@@ -42,7 +44,7 @@ export default function FilingDetail() {
   const handleSave = async (data: any) => {
     const token = localStorage.getItem("token");
     if (!token) return;
-    await fetch(`${process.env.NEXT_PUBLIC_API_URL}/filings/${id}`, {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/filings/${id}`, {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
@@ -50,33 +52,55 @@ export default function FilingDetail() {
       },
       body: JSON.stringify({ payload: data }),
     });
-    alert("Saved!");
+    if (res.ok) {
+      // Update local state with saved data
+      setCurrentFormData(data);
+      setFiling({ ...filing!, payload: data });
+      alert("Saved!");
+    } else {
+      alert("Failed to save");
+    }
   };
 
   const handleCalculate = async () => {
     const token = localStorage.getItem("token");
     if (!token) return;
+    
+    // Use current form data if available, otherwise use saved payload
+    const dataToCalculate = currentFormData || filing?.payload || {};
+    
+    // Validate that we have data
+    if (!dataToCalculate.grossTotalIncome || dataToCalculate.grossTotalIncome === 0) {
+      alert("Please enter financial data and save before calculating tax.");
+      return;
+    }
+    
     setCalculating(true);
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/taxcalc/${id}/calculate`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        assessmentYear: filing?.ay,
-        form: filing?.form,
-        regime: filing?.regime,
-        data: filing?.payload || {},
-      }),
-    });
-    const calc = await res.json();
-    setCalculating(false);
-    if (res.ok) {
-      setFiling({ ...filing!, calcResult: calc });
-      alert("Calculation complete!");
-    } else {
-      alert("Calculation failed");
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/taxcalc/${id}/calculate`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          assessmentYear: filing?.ay,
+          form: filing?.form,
+          regime: filing?.regime,
+          data: dataToCalculate,
+        }),
+      });
+      const calc = await res.json();
+      setCalculating(false);
+      if (res.ok) {
+        setFiling({ ...filing!, calcResult: calc, payload: dataToCalculate });
+        alert("Calculation complete!");
+      } else {
+        alert("Calculation failed: " + (calc.error || "Unknown error"));
+      }
+    } catch (error) {
+      setCalculating(false);
+      alert("Calculation failed: " + (error instanceof Error ? error.message : "Network error"));
     }
   };
 
@@ -166,6 +190,7 @@ export default function FilingDetail() {
         <FinancialForms
           initialData={filing.payload}
           onSave={handleSave}
+          onDataChange={setCurrentFormData}
         />
 
         <div className="mt-6 space-y-4">
@@ -199,11 +224,17 @@ export default function FilingDetail() {
                     ₹{filing.calcResult.summary?.totalIncome?.toLocaleString() || 0}
                   </span>
                 </div>
-                <div className="flex justify-between text-blue-600">
-                  <span>Tax (before rebate):</span>
+                <div className="flex justify-between">
+                  <span>Base Tax (on taxable income):</span>
+                  <span className="font-medium">
+                    ₹{filing.calcResult.summary?.extras?.baseTax?.toLocaleString() || 0}
+                  </span>
+                </div>
+                <div className="flex justify-between text-blue-600 font-semibold">
+                  <span>Tax + Surcharge + Cess (before rebate):</span>
                   <span className="font-medium">
                     ₹{filing.calcResult.summary?.extras?.taxBeforeRebate?.toLocaleString() || 
-                      (filing.calcResult.summary?.taxLiability || 0) + (filing.calcResult.summary?.rebate87A || 0)}
+                      ((filing.calcResult.summary?.taxLiability || 0) + (filing.calcResult.summary?.rebate87A || 0) + (filing.calcResult.summary?.cess || 0))}
                   </span>
                 </div>
                 {filing.calcResult.summary?.surcharge > 0 && (

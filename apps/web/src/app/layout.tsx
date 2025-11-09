@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
-import "./globals.css";
+import type { Metadata } from 'next';
+import './globals.css';
 
 export const metadata: Metadata = {
-  title: "Technoflare IndiaIT Filing",
-  description: "File ITR-1/2/3/4 without an auditor",
+  title: 'IndiaIT Filing - File Your Income Tax Returns',
+  description: 'Complete ITR filing platform for Indian small businesses and individuals. Support for ITR-1, ITR-2, ITR-3, and ITR-4.',
 };
 
 export default function RootLayout({
@@ -17,4 +17,3 @@ export default function RootLayout({
     </html>
   );
 }
-

@@ -13,14 +13,54 @@ interface FinancialData {
 interface FinancialFormsProps {
   initialData?: FinancialData;
   onSave: (data: FinancialData) => void;
+  onDataChange?: (data: FinancialData) => void; // Callback for real-time data updates
 }
 
-export default function FinancialForms({ initialData, onSave }: FinancialFormsProps) {
+export default function FinancialForms({ initialData, onSave, onDataChange }: FinancialFormsProps) {
   const [gti, setGti] = useState(initialData?.grossTotalIncome || 0);
   const [deductions, setDeductions] = useState(initialData?.deductions || 0);
   const [taxesPaid, setTaxesPaid] = useState(initialData?.taxesPaid || 0);
   const [gstOutput, setGstOutput] = useState(initialData?.gstOutput || 0);
   const [gstInput, setGstInput] = useState(initialData?.gstInput || 0);
+
+  // Update parent when data changes
+  const updateData = (newGti?: number, newDeductions?: number, newTaxesPaid?: number, newGstOutput?: number, newGstInput?: number) => {
+    const currentData = {
+      grossTotalIncome: newGti !== undefined ? newGti : gti,
+      deductions: newDeductions !== undefined ? newDeductions : deductions,
+      taxesPaid: newTaxesPaid !== undefined ? newTaxesPaid : taxesPaid,
+      gstOutput: newGstOutput !== undefined ? newGstOutput : gstOutput,
+      gstInput: newGstInput !== undefined ? newGstInput : gstInput,
+    };
+    if (onDataChange) {
+      onDataChange(currentData);
+    }
+  };
+
+  const handleGtiChange = (value: number) => {
+    setGti(value);
+    updateData(value);
+  };
+
+  const handleDeductionsChange = (value: number) => {
+    setDeductions(value);
+    updateData(undefined, value);
+  };
+
+  const handleTaxesPaidChange = (value: number) => {
+    setTaxesPaid(value);
+    updateData(undefined, undefined, value);
+  };
+
+  const handleGstOutputChange = (value: number) => {
+    setGstOutput(value);
+    updateData(undefined, undefined, undefined, value);
+  };
+
+  const handleGstInputChange = (value: number) => {
+    setGstInput(value);
+    updateData(undefined, undefined, undefined, undefined, value);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,7 +85,7 @@ export default function FinancialForms({ initialData, onSave }: FinancialFormsPr
             <input
               type="number"
               value={gti}
-              onChange={(e) => setGti(Number(e.target.value))}
+              onChange={(e) => handleGtiChange(Number(e.target.value))}
               className="w-full border border-gray-300 rounded px-3 py-2"
               min="0"
               required
@@ -67,7 +107,7 @@ export default function FinancialForms({ initialData, onSave }: FinancialFormsPr
             <input
               type="number"
               value={deductions}
-              onChange={(e) => setDeductions(Number(e.target.value))}
+              onChange={(e) => handleDeductionsChange(Number(e.target.value))}
               className="w-full border border-gray-300 rounded px-3 py-2"
               min="0"
               required
@@ -89,7 +129,7 @@ export default function FinancialForms({ initialData, onSave }: FinancialFormsPr
             <input
               type="number"
               value={taxesPaid}
-              onChange={(e) => setTaxesPaid(Number(e.target.value))}
+              onChange={(e) => handleTaxesPaidChange(Number(e.target.value))}
               className="w-full border border-gray-300 rounded px-3 py-2"
               min="0"
               required
@@ -111,7 +151,7 @@ export default function FinancialForms({ initialData, onSave }: FinancialFormsPr
             <input
               type="number"
               value={gstOutput}
-              onChange={(e) => setGstOutput(Number(e.target.value))}
+              onChange={(e) => handleGstOutputChange(Number(e.target.value))}
               className="w-full border border-gray-300 rounded px-3 py-2"
               min="0"
             />
@@ -126,7 +166,7 @@ export default function FinancialForms({ initialData, onSave }: FinancialFormsPr
             <input
               type="number"
               value={gstInput}
-              onChange={(e) => setGstInput(Number(e.target.value))}
+              onChange={(e) => handleGstInputChange(Number(e.target.value))}
               className="w-full border border-gray-300 rounded px-3 py-2"
               min="0"
             />

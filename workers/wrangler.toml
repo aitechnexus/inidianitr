@@ -1,0 +1,20 @@
+# Cloudflare Workers Configuration
+# Main configuration for all workers
+
+[env.production]
+workers_dev = false
+compatibility_date = "2024-01-01"
+
+# Common KV Namespaces
+[[kv_namespaces]]
+binding = "IFSC_CACHE"
+id = "your-kv-namespace-id-here"
+
+[[kv_namespaces]]
+binding = "RATE_LIMIT_KV"
+id = "your-kv-namespace-id-here"
+
+# Environment Variables
+[vars]
+BACKEND_URL = "https://your-backend.railway.app"
+
