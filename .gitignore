@@ -1,48 +1,235 @@
-# Dependencies
-node_modules/
-vendor/
+# =====================================================================
+# IndiaIT Filing - Complete .gitignore
+# =====================================================================
+# This file prevents sensitive data, credentials, and temporary files
+# from being committed to the repository.
+#
+# SECURITY: Never commit:
+#   - .env files (API keys, database URLs, secrets)
+#   - SSH keys or certificates
+#   - Database files
+#   - API tokens or credentials
+#   - Configuration files with production secrets
+# =====================================================================
 
-# Build outputs
-*.exe
-*.exe~
-*.dll
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
 *.so
-*.dylib
-*.test
-*.out
-/tmp/
-*.log
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
 
-# Environment
+# Virtual Environments
 .env
-.env.local
-.env.*.local
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+.venv-docx/
 
-# IDE
+# UV
+.uv/
+uv.lock
+
+# Testing
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+*.cover
+.hypothesis/
+
+# IDEs
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
-
-# OS
 .DS_Store
-Thumbs.db
+
+# Logs
+*.log
+logs/
+server.log
+frontend.log
+
+# Database
+*.db
+*.sqlite3
+*.sqlite
+
+# Environment variables & Secrets
+.env
+.env.*
+.env.local
+.env.*.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.env
+*.env.*
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
 
 # Next.js
 .next/
 out/
-build/
-dist/
+next-env.d.ts
 
-# Database
-*.db
-*.sqlite
+# Production
+/build
 
-# Logs
-*.log
-server.log
-frontend.log
+# Misc
+.DS_Store
+*.pem
 
-# Compiled binaries
-indiaitfiling-server
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.bak
+*.swp
+
+# Docker
+docker-compose.override.yml
+
+# Secrets & Security Files
+*.key
+*.pem
+*.p12
+*.pfx
+*.cer
+*.crt
+*.der
+*.csr
+secrets/
+secret.*
+*.secret
+credentials.json
+credentials/
+auth.json
+token.json
+*.token
+*_secret
+*_secret.*
+private_key*
+privatekey*
+
+# SSH Keys
+id_rsa
+id_rsa.pub
+id_dsa
+id_dsa.pub
+id_ecdsa
+id_ecdsa.pub
+id_ed25519
+id_ed25519.pub
+*.pem
+authorized_keys
+known_hosts
+
+# API Keys & Tokens
+*apikey*
+*api_key*
+*api-key*
+*.apikey
+.apikey
+api_keys.txt
+stripe_key*
+jwt_secret*
+encryption_key*
+firebase-adminsdk*.json
+
+# Cloud Provider Credentials
+.aws/
+.azure/
+.gcloud/
+service-account*.json
+gcp-credentials*.json
+
+# Database Files & Backups
+*.sql
+*.dump
+*.backup
+*.bak
+backup/
+backups/
+*.db-journal
+indiaitfiling.db
+indiaitfiling.db-*
+
+# Configuration with Secrets
+config.production.json
+config.staging.json
+secrets.yaml
+secrets.yml
+.secrets
+application-secret*.properties
+
+# Process & Temporary Files
+*.pid
+*.lock
+.pid
+/tmp/*.log
+/tmp/*.pid
+
+# Documentation temp files
+~$*.docx
+~$*.doc
+
+# OS
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Cloudflare Workers
+workers/**/.wrangler/
+workers/**/node_modules/
+workers/**/dist/
+
+# Alembic
+alembic/versions/*.pyc
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+*.ipynb
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre
+.pyre/
+
+# pytype
+.pytype/
+
+# Cython
+cython_debug/
